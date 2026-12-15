@@ -24,6 +24,10 @@ import 'package:medical_app/features/patient_details/presentation/cubit/patient_
 import 'package:medical_app/features/patient_details/presentation/page/patient_details_screen.dart';
 import 'package:medical_app/features/patient_profile/presentation/cubit/patient_profile_cubit.dart';
 import 'package:medical_app/features/patient_profile/presentation/page/patient_profile_screen.dart';
+import 'package:medical_app/features/medical_records/data/models/medical_record_model.dart';
+import 'package:medical_app/features/medical_records/presentation/cubit/medical_records_cubit.dart';
+import 'package:medical_app/features/medical_records/presentation/page/medical_records_screen.dart';
+import 'package:medical_app/features/medical_records/presentation/page/record_details_screen.dart';
 import 'package:medical_app/features/splash/splash_screen.dart';
 import 'package:medical_app/features/welcome/welcome_screen.dart';
 
@@ -146,6 +150,23 @@ class AppRouter {
           create: (context) => PatientProfileCubit(),
           child: const PatientProfileScreen(),
         ),
+      ),
+      GoRoute(
+        path: Routes.medicalRecords,
+        builder: (context, state) => BlocProvider<MedicalRecordsCubit>(
+          create: (context) => MedicalRecordsCubit(),
+          child: const MedicalRecordsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.recordDetails,
+        builder: (context, state) {
+          final record = state.extra as MedicalRecordModel;
+          return BlocProvider<MedicalRecordsCubit>(
+            create: (context) => MedicalRecordsCubit(),
+            child: RecordDetailsScreen(record: record),
+          );
+        },
       ),
     ],
   );

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:medical_app/core/functions/custom_snake_bar.dart';
@@ -6,16 +7,53 @@ import 'package:medical_app/core/routes/routes.dart';
 import 'package:medical_app/core/styles/app_colors.dart';
 import 'package:medical_app/core/styles/text_styles.dart';
 import 'package:medical_app/features/doctor_details/data/models/doctor_details_response/availability.dart';
+import 'package:medical_app/features/doctor_details/data/models/doctor_details_response/data.dart';
 
 class AppointmentCard extends StatelessWidget {
   final Availability appointment;
   final int orderNumber;
+  final DoctorDetailsResponse? doctor;
+  final bool isPatientView;
+  final VoidCallback? onTap;
 
   const AppointmentCard({
     super.key,
     required this.appointment,
     required this.orderNumber,
+    this.doctor,
+    this.isPatientView = false,
+    this.onTap,
   });
+
+  String get _displayTitle {
+    if (!isPatientView) {
+      return appointment.patientDisplayNameWithOrder(orderNumber);
+    }
+    final first = doctor?.firstname?.trim() ?? '';
+    final last = doctor?.lastname?.trim() ?? '';
+    final full = '$first $last'.trim();
+    if (full.isNotEmpty) {
+      return 'Dr. $full';
+    }
+    return appointment.doctorid != null
+        ? 'Doctor #${appointment.doctorid}'
+        : 'Doctor #$orderNumber';
+  }
+
+  String get _displaySubtitle {
+    if (!isPatientView) {
+      return "Appointment #$orderNumber";
+    }
+    final spec = doctor?.specialization?.trim();
+    if (spec != null && spec.isNotEmpty) {
+      return spec;
+    }
+    final dept = doctor?.department?.trim();
+    if (dept != null && dept.isNotEmpty) {
+      return dept;
+    }
+    return "Appointment #$orderNumber";
+  }
 
   void _onCardTap(BuildContext context) {
     if (appointment.patientid != null) {
@@ -44,7 +82,7 @@ class AppointmentCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => _onCardTap(context),
+        onTap: onTap ?? () => _onCardTap(context),
         borderRadius: BorderRadius.circular(16),
         child: Container(
           width: double.infinity,
@@ -158,20 +196,39 @@ class AppointmentCard extends StatelessWidget {
                 child: Divider(color: AppColors.lightgrey1, height: 1),
               ),
 
-              // Patient Info Row (Numbered in order of appointments, ID removed)
+              // Info Row (Doctor info for patient view, numbered patient for doctor view)
               Row(
                 children: [
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: AppColors.secondaryColor,
-                    child: Text(
-                      "#$orderNumber",
-                      style: TextStyles.caption2.copyWith(
-                        color: AppColors.primaryColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
+                    child: isPatientView &&
+                            doctor?.imageurl != null &&
+                            doctor!.imageurl!.isNotEmpty
+                        ? ClipOval(
+                            child: CachedNetworkImage(
+                              imageUrl: doctor!.imageurl!,
+                              width: 40,
+                              height: 40,
+                              fit: BoxFit.cover,
+                              errorWidget: (context, url, error) => Text(
+                                "#$orderNumber",
+                                style: TextStyles.caption2.copyWith(
+                                  color: AppColors.primaryColor,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          )
+                        : Text(
+                            "#$orderNumber",
+                            style: TextStyles.caption2.copyWith(
+                              color: AppColors.primaryColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
                   ),
                   const Gap(12),
                   Expanded(
@@ -179,7 +236,7 @@ class AppointmentCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          appointment.patientDisplayNameWithOrder(orderNumber),
+                          _displayTitle,
                           style: TextStyles.title.copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -189,12 +246,15 @@ class AppointmentCard extends StatelessWidget {
                         const Gap(2),
                         Row(
                           children: [
-                            Text(
-                              "Appointment #$orderNumber",
-                              style: TextStyles.caption2.copyWith(
-                                color: AppColors.primaryColor,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 11,
+                            Flexible(
+                              child: Text(
+                                _displaySubtitle,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyles.caption2.copyWith(
+                                  color: AppColors.primaryColor,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                             const Gap(6),

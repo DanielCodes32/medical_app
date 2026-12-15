@@ -8,6 +8,9 @@ import 'package:medical_app/features/doctor_home/presentation/cubit/doctor_home_
 import 'package:medical_app/features/doctor_home/presentation/page/doctor_home_screen.dart';
 import 'package:medical_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:medical_app/features/home/presentation/page/home_screen.dart';
+import 'package:medical_app/features/patient_bookings/presentation/cubit/patient_bookings_cubit.dart';
+import 'package:medical_app/features/patient_bookings/presentation/page/patient_bookings_screen.dart';
+import 'package:medical_app/features/settings/presentation/page/settings_screen.dart';
 
 class BaseHome extends StatefulWidget {
   const BaseHome({super.key, this.currentIndex});
@@ -44,11 +47,15 @@ class _BaseHomeState extends State<BaseHome> {
                 child: HomeScreen(),
               ),
             ),
-      const Center(child: Text("favorite")),
-      const Center(child: Text("book")),
+      BlocProvider<PatientBookingsCubit>(
+        create: (context) => PatientBookingsCubit()..getPatientAppointments(),
+        child: const PatientBookingsScreen(),
+      ),
       const Center(child: Text("message")),
+      const SettingsScreen(),
     ];
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,7 +69,7 @@ class _BaseHomeState extends State<BaseHome> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: const Offset(0, 4),
             ),
@@ -73,7 +80,6 @@ class _BaseHomeState extends State<BaseHome> {
             topLeft: Radius.circular(20),
             topRight: Radius.circular(20),
           ),
-
           child: navBar(),
         ),
       ),
@@ -84,7 +90,10 @@ class _BaseHomeState extends State<BaseHome> {
     return BottomNavigationBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      type: BottomNavigationBarType.fixed,
       currentIndex: selectedIndex,
+      selectedItemColor: AppColors.primaryColor,
+      unselectedItemColor: AppColors.navicon,
       onTap: (index) {
         setState(() {
           selectedIndex = index;
@@ -100,28 +109,25 @@ class _BaseHomeState extends State<BaseHome> {
           label: "Home",
         ),
         BottomNavigationBarItem(
-          icon: SvgPic(assetName: AppAssets.favourite),
-          activeIcon: SvgPic(
-            assetName: AppAssets.favourite,
-            color: AppColors.primaryColor,
-          ),
-          label: "bookmark",
-        ),
-        BottomNavigationBarItem(
-          icon: SvgPic(assetName: AppAssets.book),
+          icon: SvgPic(assetName: AppAssets.book, color: AppColors.navicon),
           activeIcon: SvgPic(
             assetName: AppAssets.book,
             color: AppColors.primaryColor,
           ),
-          label: "category",
+          label: "Bookings",
         ),
         BottomNavigationBarItem(
-          icon: SvgPic(assetName: AppAssets.message),
+          icon: SvgPic(assetName: AppAssets.message, color: AppColors.navicon),
           activeIcon: SvgPic(
             assetName: AppAssets.message,
             color: AppColors.primaryColor,
           ),
-          label: "profile",
+          label: "Messages",
+        ),
+        const BottomNavigationBarItem(
+          icon: Icon(Icons.more_horiz_rounded, color: AppColors.navicon, size: 26),
+          activeIcon: Icon(Icons.more_horiz_rounded, color: AppColors.primaryColor, size: 26),
+          label: "More",
         ),
       ],
     );

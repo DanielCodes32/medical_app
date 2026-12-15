@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:medical_app/core/functions/navigations.dart';
 import 'package:medical_app/core/routes/routes.dart';
+import 'package:medical_app/core/services/local/shared_pref.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import 'package:medical_app/core/styles/app_colors.dart';
@@ -36,10 +37,11 @@ class _WelcomeSliderState extends State<WelcomeSlider> {
           child: Padding(
             padding: const EdgeInsets.only(right: 16.0, top: 8.0),
             child: TextButton(
-              onPressed: () {
-                setState(() {
-                  _carouselController.jumpToPage(2);
-                });
+              onPressed: () async {
+                await SharedPref.setOnboardingSeen(true);
+                if (context.mounted) {
+                  pushReplacement(context, Routes.login);
+                }
               },
               child: Text(
                 "Skip",
@@ -133,14 +135,17 @@ class _WelcomeSliderState extends State<WelcomeSlider> {
                 title: _currentIndex == itemlist.length - 1
                     ? "Get Started"
                     : "Next",
-                onTap: () {
+                onTap: () async {
                   if (_currentIndex < itemlist.length - 1) {
                     _carouselController.nextPage(
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeIn,
                     );
                   } else {
-                    pushReplacement(context, Routes.register);
+                    await SharedPref.setOnboardingSeen(true);
+                    if (context.mounted) {
+                      pushReplacement(context, Routes.login);
+                    }
                   }
                 },
               ),

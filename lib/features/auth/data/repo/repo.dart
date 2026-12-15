@@ -168,4 +168,46 @@ class AuthRepo {
       return ApiResult(success: false, message: "Something went wrong");
     }
   }
+
+  static Future<ApiResult> logout() async {
+    try {
+      final token = SharedPref.gettoken();
+      final response = await DioProvider.post(
+        endpoint: Apis.logout,
+        headers: {
+          'Authorization': 'Bearer $token',
+        },
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        String msg = "Logged out successfully";
+        if (response.data is Map<String, dynamic>) {
+          final resData = response.data as Map<String, dynamic>;
+          final dataField = resData['data'];
+          if (dataField is String && dataField.isNotEmpty) {
+            msg = dataField;
+          } else if (dataField is Map<String, dynamic> &&
+              dataField['message'] is String) {
+            msg = dataField['message'] as String;
+          } else if (resData['message'] is String) {
+            msg = resData['message'] as String;
+          }
+        }
+        await SharedPref.clearSession();
+        return ApiResult(success: true, message: msg);
+      } else {
+        return ApiResult(success: false, message: "Failed to logout");
+      }
+    } on DioException catch (err) {
+      log(err.toString()); 
+      await SharedPref.clearSession();
+      String errorMsg = "Something went wrong";
+      if (err.response?.data is Map<String, dynamic>) {
+        errorMsg = err.response!.data['message'] as String? ?? errorMsg;
+      }
+      return ApiResult(success: false, message: errorMsg);
+    } catch (err) {
+      log(err.toString());
+      return ApiResult(success: false, message: err.toString());
+    }
+  }
 }

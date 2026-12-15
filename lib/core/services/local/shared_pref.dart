@@ -12,6 +12,7 @@ class SharedPref {
   static const kfavourite = "favourite";
 
   static const kspecializedId = "specialized_id";
+  static const konboardingSeen = "onboarding_seen";
   static const kprofileComplete = "is_patient_profile_complete";
   static const kpatientImage = "patient_image";
   static const kpatientMobile = "patient_mobile";
@@ -33,8 +34,17 @@ class SharedPref {
   }
 
   static Future<void> savetoken(String? token) async {
-    if (token == null) return;
+    if (token == null) {
+      await pref.remove(ktoken);
+      return;
+    }
     await pref.setString(ktoken, token);
+  }
+
+  static Future<void> clearSession() async {
+    await pref.remove(ktoken);
+    await pref.remove(kuser);
+    await pref.remove(kspecializedId);
   }
 
   static String gettoken() {
@@ -68,6 +78,14 @@ class SharedPref {
     final specialized = pref.getInt(kspecializedId);
     if (specialized != null) return specialized;
     return getuserinfo()?.id ?? getUserId();
+  }
+
+  static Future<void> setOnboardingSeen(bool value) async {
+    await pref.setBool(konboardingSeen, value);
+  }
+
+  static bool isOnboardingSeen() {
+    return pref.getBool(konboardingSeen) ?? false;
   }
 
   static Future<void> setProfileComplete(bool value) async {

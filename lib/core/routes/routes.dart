@@ -11,4 +11,6 @@ class Routes {
   static const String doctorHome = '/doctorHome';
   static const String patientDetails = '/patientDetails';
   static const String patientProfile = '/patientProfile';
+  static const String medicalRecords = '/medicalRecords';
+  static const String recordDetails = '/recordDetails';
 }

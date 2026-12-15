@@ -1,6 +1,7 @@
 class Apis {
-  static const String baseUrl = "http://192.168.1.9:3000/api";
+  static const String baseUrl = "http://192.168.1.7:3000/api";
   static const String login = "/auth/login";
+  static const String logout = "/auth/logout";
   static const String register = "/auth/register";
   static const String forgotPassword = "/auth/forgot-password";
   static const String verifyOtp = "/auth/verify-otp";
@@ -23,9 +24,13 @@ class Apis {
   static const String doctorDetails = "/doctors/:id";
   static const String doctorAvailabilities = "/availabilities/doctor/:id";
   static const String appointments = "/appointments";
+  static const String patientAppointments = "/appointments/patient/:id";
   static const String updateDoctor = "/auth/doctors/:id";
   static const String patientDetails = "/patients/:id";
   static const String updatePatient = "/patients/:id";
+  static const String patientRecords = "/records/patient/:id";
+  static const String records = "/records";
+  static const String recordById = "/records/:id";
 
   // Cloudinary
   static const String cloudinaryCloudName = "vtn90x1q";

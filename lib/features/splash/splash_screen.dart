@@ -29,6 +29,8 @@ class _SplashScreenState extends State<SplashScreen> {
         } else {
           pushReplacement(context, Routes.home);
         }
+      } else if (SharedPref.isOnboardingSeen()) {
+        pushReplacement(context, Routes.login);
       } else {
         pushReplacement(context, Routes.welcome);
       }

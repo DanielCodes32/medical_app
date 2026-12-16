@@ -18,3 +18,30 @@ class PatientDetailsError extends PatientDetailsState {
   PatientDetailsError(this.message);
 }
 
+class CompleteAppointmentLoading extends PatientDetailsState {}
+
+class CompleteAppointmentSuccess extends PatientDetailsState {
+  final String message;
+
+  CompleteAppointmentSuccess(this.message);
+}
+
+class CompleteAppointmentError extends PatientDetailsState {
+  final String message;
+
+  CompleteAppointmentError(this.message);
+}
+
+class AddHistoryLoading extends PatientDetailsState {}
+
+class AddHistorySuccess extends PatientDetailsState {
+  final String message;
+
+  AddHistorySuccess(this.message);
+}
+
+class AddHistoryError extends PatientDetailsState {
+  final String message;
+
+  AddHistoryError(this.message);
+}

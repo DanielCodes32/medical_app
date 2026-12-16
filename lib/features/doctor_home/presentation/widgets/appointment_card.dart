@@ -60,7 +60,7 @@ class AppointmentCard extends StatelessWidget {
       pushTo(
         context,
         Routes.patientDetails,
-        extra: appointment.patientid.toString(),
+        extra: appointment,
       );
     } else {
       mydiag(
@@ -73,9 +73,13 @@ class AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = appointment.isConfirmed
-        ? AppColors.primaryColor
-        : (appointment.isPending ? AppColors.orangecolor : AppColors.redcolor);
+    final statusColor = appointment.isCompleted
+        ? AppColors.purple
+        : (appointment.isConfirmed
+            ? AppColors.primaryColor
+            : (appointment.isPending
+                ? AppColors.orangecolor
+                : AppColors.redcolor));
 
     final statusBgColor = statusColor.withValues(alpha: 0.12);
 
@@ -168,11 +172,13 @@ class AppointmentCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          appointment.isConfirmed
-                              ? Icons.check_circle_rounded
-                              : (appointment.isPending
-                                  ? Icons.hourglass_top_rounded
-                                  : Icons.info_outline_rounded),
+                          appointment.isCompleted
+                              ? Icons.task_alt_rounded
+                              : (appointment.isConfirmed
+                                  ? Icons.check_circle_rounded
+                                  : (appointment.isPending
+                                      ? Icons.hourglass_top_rounded
+                                      : Icons.info_outline_rounded)),
                           size: 12,
                           color: statusColor,
                         ),

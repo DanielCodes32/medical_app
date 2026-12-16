@@ -91,5 +91,6 @@ class Availability {
 
   bool get isPending => status?.toLowerCase() == 'pending';
   bool get isConfirmed => status?.toLowerCase() == 'confirmed';
+  bool get isCompleted => status?.toLowerCase() == 'completed';
   bool get isCancelled => status?.toLowerCase() == 'cancelled';
 }

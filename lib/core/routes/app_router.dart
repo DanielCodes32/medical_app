@@ -13,6 +13,7 @@ import 'package:medical_app/features/doctor_details/presentation/page/doctor_det
 import 'package:medical_app/features/main_app_screen/base_home.dart';
 import 'package:medical_app/features/search/presentation/cubit/search_cubit.dart';
 import 'package:medical_app/features/search/presentation/page/search_screen.dart';
+import 'package:medical_app/features/doctor_details/data/models/doctor_details_response/availability.dart';
 import 'package:medical_app/features/doctor_details/data/models/doctor_details_response/data.dart';
 import 'package:medical_app/features/home/data/models/popular_doctors_response/datum.dart';
 import 'package:medical_app/features/booking/presentation/cubit/booking_cubit.dart';
@@ -137,9 +138,16 @@ class AppRouter {
       GoRoute(
         path: Routes.patientDetails,
         builder: (context, state) {
-          final patientId = state.extra?.toString() ?? '';
+          final extra = state.extra;
+          final Availability? appointment =
+              extra is Availability ? extra : null;
+          final String patientId =
+              appointment?.patientid?.toString() ?? extra?.toString() ?? '';
           return BlocProvider<PatientDetailsCubit>(
-            create: (context) => PatientDetailsCubit(patientId: patientId),
+            create: (context) => PatientDetailsCubit(
+              patientId: patientId,
+              appointment: appointment,
+            ),
             child: PatientDetailsScreen(patientId: patientId),
           );
         },

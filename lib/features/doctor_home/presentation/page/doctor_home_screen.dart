@@ -290,6 +290,18 @@ class DoctorHomeScreen extends StatelessWidget {
                           return AppointmentCard(
                             appointment: appointment,
                             orderNumber: index + 1,
+                            onTap: () async {
+                              if (appointment.patientid != null) {
+                                await pushTo(
+                                  context,
+                                  Routes.patientDetails,
+                                  extra: appointment,
+                                );
+                                if (context.mounted) {
+                                  cubit.getDoctorData();
+                                }
+                              }
+                            },
                           );
                         },
                       ),

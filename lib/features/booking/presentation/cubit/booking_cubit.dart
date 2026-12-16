@@ -203,7 +203,7 @@ class BookingCubit extends Cubit<BookingState> {
       doctorId: docId,
       scheduledAt: scheduledAt,
       notes: "",
-      status: "pending",
+      status: "confirmed",
     );
 
     isConfirming = false;

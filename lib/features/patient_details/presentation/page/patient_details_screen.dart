@@ -3,12 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:medical_app/core/constants/app_assets.dart';
+import 'package:medical_app/core/functions/custom_snake_bar.dart';
 import 'package:medical_app/core/styles/app_colors.dart';
 import 'package:medical_app/core/styles/text_styles.dart';
+import 'package:medical_app/core/widgets/main_button.dart';
 import 'package:medical_app/core/widgets/mybodyview.dart';
+import 'package:medical_app/features/doctor_details/data/models/doctor_details_response/availability.dart';
 import 'package:medical_app/features/patient_details/data/models/patient_details_model.dart';
 import 'package:medical_app/features/patient_details/presentation/cubit/patient_details_cubit.dart';
 import 'package:medical_app/features/patient_details/presentation/cubit/patient_details_state.dart';
+import 'package:medical_app/features/patient_details/presentation/widgets/add_history_sheet.dart';
+import 'package:medical_app/features/patient_details/presentation/widgets/complete_appointment_sheet.dart';
 
 class PatientDetailsScreen extends StatelessWidget {
   final String patientId;
@@ -29,7 +34,21 @@ class PatientDetailsScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
-      body: BlocBuilder<PatientDetailsCubit, PatientDetailsState>(
+      body: BlocConsumer<PatientDetailsCubit, PatientDetailsState>(
+        listener: (context, state) {
+          if (state is CompleteAppointmentSuccess) {
+            mydiag(context, state.message, AppColors.primaryColor);
+          } else if (state is CompleteAppointmentError) {
+            mydiag(context, state.message, AppColors.redcolor);
+          } else if (state is AddHistorySuccess) {
+            mydiag(context, state.message, AppColors.primaryColor);
+            context
+                .read<PatientDetailsCubit>()
+                .getPatientDetails(showLoading: false);
+          } else if (state is AddHistoryError) {
+            mydiag(context, state.message, AppColors.redcolor);
+          }
+        },
         builder: (context, state) {
           final cubit = context.read<PatientDetailsCubit>();
 
@@ -118,6 +137,10 @@ class PatientDetailsScreen extends StatelessWidget {
 
                     // Quick Stats / Vitals Row
                     _buildQuickStats(patient),
+                    const Gap(20),
+
+                    // Doctor Actions & Current Appointment Consultation
+                    _buildConsultationSection(context, cubit),
                     const Gap(20),
 
                     // Contact & Personal Information Card
@@ -523,6 +546,190 @@ class PatientDetailsScreen extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppColors.blackColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildConsultationSection(
+    BuildContext context,
+    PatientDetailsCubit cubit,
+  ) {
+    final Availability? appointment = cubit.appointment;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader("Doctor Consultation & Actions"),
+        const Gap(10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.backgroundColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.lightgrey1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (appointment != null) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            size: 16,
+                            color: AppColors.primaryColor,
+                          ),
+                          const Gap(8),
+                          Flexible(
+                            child: Text(
+                              "${appointment.formattedDate}${appointment.formattedTime.isNotEmpty ? ' • ${appointment.formattedTime}' : ''}",
+                              style: TextStyles.body1.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.blackColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Gap(8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: (appointment.isCompleted
+                                ? AppColors.purple
+                                : (appointment.isConfirmed
+                                    ? AppColors.primaryColor
+                                    : AppColors.orangecolor))
+                            .withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        appointment.status?.toUpperCase() ?? "UNKNOWN",
+                        style: TextStyles.caption2.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: appointment.isCompleted
+                              ? AppColors.purple
+                              : (appointment.isConfirmed
+                                  ? AppColors.primaryColor
+                                  : AppColors.orangecolor),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (appointment.notes != null &&
+                    appointment.notes!.trim().isNotEmpty) ...[
+                  const Gap(10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.darkwhite,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      "Notes: ${appointment.notes}",
+                      style: TextStyles.caption2.copyWith(
+                        fontSize: 12,
+                        color: AppColors.black1,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+                const Gap(14),
+                if (appointment.isConfirmed) ...[
+                  MainButton(
+                    title: "Complete Appointment",
+                    onTap: () =>
+                        showCompleteAppointmentSheet(context, appointment),
+                  ),
+                  const Gap(10),
+                ] else if (appointment.isCompleted) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.purple.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.task_alt_rounded,
+                          color: AppColors.purple,
+                          size: 18,
+                        ),
+                        const Gap(8),
+                        Text(
+                          "Appointment Completed",
+                          style: TextStyles.body1.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.purple,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(10),
+                ],
+              ],
+
+              // Add Medical History Button
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: () => showAddHistorySheet(context),
+                  icon: const Icon(
+                    Icons.note_add_outlined,
+                    color: AppColors.primaryColor,
+                    size: 20,
+                  ),
+                  label: Text(
+                    "Add Medical History",
+                    style: TextStyles.button.copyWith(
+                      fontSize: 15,
+                      color: AppColors.primaryColor,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(
+                      color: AppColors.primaryColor,
+                      width: 1.4,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -51,7 +51,7 @@ class BookingRepo {
     required int doctorId,
     required String scheduledAt,
     String notes = "",
-    String status = "pending",
+    String status = "confirmed",
   }) async {
     final token = SharedPref.gettoken();
     final body = {

@@ -1,5 +1,5 @@
 class Apis {
-  static const String baseUrl = "http://192.168.1.7:3000/api";
+  static const String baseUrl = "http://192.168.1.9:3000/api";
   static const String login = "/auth/login";
   static const String logout = "/auth/logout";
   static const String register = "/auth/register";
@@ -24,7 +24,9 @@ class Apis {
   static const String doctorDetails = "/doctors/:id";
   static const String doctorAvailabilities = "/availabilities/doctor/:id";
   static const String appointments = "/appointments";
+  static const String updateAppointment = "/appointments/:id";
   static const String patientAppointments = "/appointments/patient/:id";
+  static const String histories = "/histories";
   static const String updateDoctor = "/auth/doctors/:id";
   static const String patientDetails = "/patients/:id";
   static const String updatePatient = "/patients/:id";

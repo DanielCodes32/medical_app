@@ -12,7 +12,12 @@ class DoctorHomeCubit extends Cubit<DoctorHomeState> {
   DoctorDetailsResponse? doctor;
   String selectedFilter = 'All';
 
-  final List<String> filterOptions = const ['All', 'Pending', 'Confirmed'];
+  final List<String> filterOptions = const [
+    'All',
+    'Pending',
+    'Confirmed',
+    'Completed',
+  ];
 
   DoctorHomeCubit({
     String? doctorId,
@@ -81,10 +86,14 @@ class DoctorHomeCubit extends Cubit<DoctorHomeState> {
   int get confirmedCount =>
       allAppointments.where((a) => a.isConfirmed).length;
 
+  int get completedCount =>
+      allAppointments.where((a) => a.isCompleted).length;
+
   int getCountForFilter(String filter) {
     if (filter == 'All') return allAppointments.length;
     if (filter == 'Pending') return pendingCount;
     if (filter == 'Confirmed') return confirmedCount;
+    if (filter == 'Completed') return completedCount;
     return 0;
   }
 }

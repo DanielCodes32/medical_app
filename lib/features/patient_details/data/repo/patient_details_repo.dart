@@ -33,5 +33,63 @@ class PatientDetailsRepo {
       },
     );
   }
-}
 
+  Future<Either<Failure, dynamic>> completeAppointment({
+    required int appointmentId,
+    required String notes,
+  }) async {
+    final token = SharedPref.gettoken();
+    final body = {
+      "status": "completed",
+      "notes": notes,
+    };
+
+    final response = await DioProvider().putId(
+      endpoint: Apis.updateAppointment,
+      id: appointmentId.toString(),
+      data: body,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    return response.fold(
+      (failure) => Left(failure),
+      (data) => Right(data),
+    );
+  }
+
+  Future<Either<Failure, dynamic>> addMedicalHistory({
+    required int patientId,
+    required String condition,
+    required String diagnosis,
+    required String diagnosedAt,
+    String status = "active",
+    String notes = "",
+  }) async {
+    final token = SharedPref.gettoken();
+    final body = {
+      "patientid": patientId,
+      "condition": condition,
+      "diagnosis": diagnosis,
+      "diagnosedat": diagnosedAt,
+      "status": status,
+      "notes": notes,
+    };
+
+    final response = await DioProvider().postApi(
+      endpoint: Apis.histories,
+      data: body,
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    return response.fold(
+      (failure) => Left(failure),
+      (data) => Right(data),
+    );
+  }
+}
